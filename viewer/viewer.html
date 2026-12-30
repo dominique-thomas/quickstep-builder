@@ -1,0 +1,119 @@
+<!--
+  Project: QuickStep Builder
+  Description: Self-contained guide viewer. Used for Preview and inlined into every export.
+  Author: Dominique Thomas (github.com/dominique-thomas)
+  Usage: Publicly accessible for demonstration and educational reference. Viewing is permitted; reuse, modification, or redistribution requires prior written permission.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Guide</title>
+  <link rel="stylesheet" href="viewer.css">
+</head>
+<body>
+
+  <header class="viewer-header">
+    <div class="viewer-header__title">
+      <h1 id="guide-title"></h1>
+      <p id="guide-meta" class="viewer-header__meta"></p>
+    </div>
+    <div class="viewer-header__actions">
+      <button type="button" id="pdf-button" class="button button--primary" aria-label="Download PDF" hidden><span class="pdf-button__extra">Download </span>PDF</button>
+      <div class="view-toggle" role="group" aria-label="View mode">
+        <button type="button" id="toggle-interactive" class="view-toggle__button" aria-pressed="true">Interactive</button>
+        <button type="button" id="toggle-steps" class="view-toggle__button" aria-pressed="false">Steps</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="interactive-view" class="interactive-view">
+    <div id="player" class="player" role="region" aria-label="Guide player. Left and right arrow keys move between steps." tabindex="0">
+      <div id="player-stage" class="player__stage">
+        <img id="player-image" class="player__image" alt="">
+        <div id="player-layer" class="player__layer"></div>
+      </div>
+    </div>
+    <div id="card-dock" class="card-dock"></div>
+  </main>
+
+  <main id="steps-view" class="steps-view" hidden>
+    <div id="steps-list" class="steps-view__list"></div>
+  </main>
+
+  <div id="live-region" class="visually-hidden" aria-live="polite"></div>
+
+  <!-- Guide data. The builder replaces this block when exporting. -->
+  <script type="application/json" id="guide-data">
+  {
+    "title": "Share a folder with your team",
+    "accent": "#5B3FD9",
+    "hotspotStyle": "pulse",
+    "slides": [
+      {
+        "kind": "intro",
+        "body": "This guide walks through sharing a folder so your team can open the same files.",
+        "prerequisites": [
+          "Access to the folder you want to share",
+          "The email address of each person you're sharing with"
+        ],
+        "callout": { "kind": "note", "text": "People without a Files account will be asked to create one when they open the invite." },
+        "changelog": [
+          { "date": "2026-11-10", "text": "First version" }
+        ]
+      },
+      {
+        "kind": "overview",
+        "image": "sample/files.svg",
+        "regions": [
+          { "x": 0.4, "y": 7.6, "w": 17, "h": 91.6, "name": "Sidebar", "description": "Create new items and move between My files, Shared with me, Recent and Trash." },
+          { "x": 19.6, "y": 1, "w": 37.4, "h": 5, "name": "Search", "description": "Find any file or folder by name." },
+          { "x": 18.8, "y": 15, "w": 54, "h": 42, "name": "File list", "description": "Your files and folders. Right-click any item for more options." },
+          { "x": 74.4, "y": 8, "w": 25.2, "h": 46, "name": "Details panel", "description": "Shows info about whatever you select, like its size and who has access." }
+        ]
+      },
+      {
+        "kind": "step",
+        "image": "sample/files.svg",
+        "hotspot": { "x": 5.5, "y": 19.8 },
+        "action": "click", "obj": "My files", "tail": "in the sidebar"
+      },
+      {
+        "kind": "step",
+        "image": "sample/files.svg",
+        "hotspot": { "x": 26, "y": 22.2 },
+        "action": "right", "obj": "Project assets", "tail": "and choose Share"
+      },
+      {
+        "kind": "step",
+        "image": "sample/files-menu.svg",
+        "hotspot": { "x": 32.6, "y": 30.8 },
+        "action": "click", "obj": "Share", "tail": "",
+        "hidden": true
+      },
+      {
+        "kind": "step",
+        "image": "sample/files-share.svg",
+        "hotspot": { "x": 45, "y": 35.1 },
+        "action": "click", "obj": "the share box", "tail": "and enter your recipient's email",
+        "callout": { "kind": "note", "text": "Use the Can view menu next to the email to choose whether they can view or edit." }
+      },
+      {
+        "kind": "step",
+        "image": "sample/files-share.svg",
+        "hotspot": { "x": 64.1, "y": 67.6 },
+        "action": "click", "obj": "Share", "tail": "to send the invite"
+      },
+      {
+        "kind": "outro",
+        "heading": "Conclusion",
+        "body": "You've finished this guide. Your invite is on its way, and the person you shared with will get an email with a link to the folder."
+      }
+    ]
+  }
+  </script>
+
+  <script src="viewer.js"></script>
+</body>
+</html>

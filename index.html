@@ -1,0 +1,225 @@
+<!--
+  Project: QuickStep Builder
+  Description: The guide editor. Paste screenshots, place hotspots, write steps, preview, and export.
+  Author: Dominique Thomas (github.com/dominique-thomas)
+  Usage: Publicly accessible for demonstration and educational reference. Viewing is permitted; reuse, modification, or redistribution requires prior written permission.
+-->
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QuickStep Builder</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <section id="home" class="home" hidden>
+    <header class="topbar">
+      <span class="brand">        
+        QuickStep Builder
+      </span>
+      <div class="topbar__spacer"></div>
+      <button type="button" id="open-file-button" class="button button--secondary">Open file</button>
+      <div class="topbar__divider" aria-hidden="true"></div>
+      <button type="button" id="about-button" class="button button--text">About</button>
+    </header>
+    <main class="home__main">
+      <div id="home-content" class="home__inner"></div>
+    </main>
+  </section>
+
+  <div id="app" class="app" hidden>
+    <header class="topbar">
+      <a class="brand" href="#" id="brand-link" title="All guides">       
+        QuickStep Builder
+      </a>
+      <div class="topbar__spacer"></div>
+      <div class="history-buttons">
+        <button type="button" id="undo-button" class="icon-button" aria-label="Undo" title="Undo (Ctrl+Z)" aria-keyshortcuts="Control+Z" disabled>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"></path><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"></path></svg>
+        </button>
+        <button type="button" id="redo-button" class="icon-button" aria-label="Redo" title="Redo (Ctrl+Shift+Z)" aria-keyshortcuts="Control+Shift+Z" disabled>
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 14l5-5-5-5"></path><path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13"></path></svg>
+        </button>
+      </div>
+      <span id="save-status" class="save-status" role="status"></span>
+      <div class="topbar__divider" aria-hidden="true"></div>
+      <div class="topbar__group">
+        <button type="button" id="preview-button" class="button button--secondary">Preview</button>
+        <button type="button" id="export-button" class="button button--primary">Export</button>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <button type="button" id="rail-toggle" class="rail-toggle" aria-label="Collapse sidebar" title="Collapse sidebar" aria-expanded="true">
+        <svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>
+      </button>
+
+      <nav id="rail" class="rail" aria-label="Slides">
+        <div class="rail__head">
+          <p id="rail-title" class="rail__title"></p>
+          <label id="rail-title-field" class="rail__title-field" hidden>
+            <span class="visually-hidden">Guide title</span>
+            <textarea id="rail-title-input" rows="2" placeholder="Guide title"></textarea>
+          </label>
+          <div class="accent-row">
+            <span class="accent-row__label">Guide accent color</span>
+            <button type="button" id="accent-button" class="accent-button" aria-label="Guide accent color" title="Guide accent color" aria-expanded="false">
+              <span id="accent-swatch" class="accent-button__swatch" aria-hidden="true"></span>
+            </button>
+            <div id="accent-menu" class="accent-menu" role="group" aria-label="Guide accent color" hidden></div>
+          </div>
+        </div>
+        <div class="rail__scroll">
+        <ol id="slide-list" class="slide-list"></ol>
+        <button type="button" id="add-slide" class="add-tile" aria-label="Add slide">
+          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+          <span id="add-tile-label" class="add-tile__label">Add slide</span>
+          <span id="add-tile-count" class="add-tile__count"></span>
+        </button>
+        </div>
+      </nav>
+
+      <nav id="mini-rail" class="mini-rail" aria-label="Slides" hidden>
+        <ol id="mini-list" class="mini-list"></ol>
+        <button type="button" id="mini-add" class="mini-add" aria-label="Add slide" title="Add slide">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>
+        </button>
+      </nav>
+
+      <main class="editor">
+        <section id="panel" class="panel" aria-label="Slide editor"></section>
+      </main>
+    </div>
+  </div>
+
+  <section id="preview" class="preview" hidden>
+    <header class="topbar">
+      <button type="button" id="preview-back" class="button button--text back-button">
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"></path></svg>
+        Back to editing
+      </button>
+      <p class="preview__title">Previewing <strong id="preview-title"></strong></p>
+      <button type="button" id="preview-export" class="button button--primary">Export</button>
+    </header>
+    <div id="preview-stage" class="preview__stage">
+      <iframe id="preview-frame" class="preview__frame" title="Guide preview" scrolling="no"></iframe>
+    </div>
+  </section>
+
+  <dialog id="add-dialog" class="dialog dialog--wide" aria-labelledby="add-title">
+    <div class="dialog__body">
+      <div class="dialog__head">
+        <h2 id="add-title" class="dialog__title">Add a slide</h2>
+        <button type="button" id="add-close" class="icon-button" aria-label="Close" title="Close">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+        </button>
+      </div>
+      <div id="add-options" class="add-options"></div>
+      <p id="add-where" class="dialog__note"></p>
+    </div>
+  </dialog>
+
+  <dialog id="confirm-dialog" class="dialog" aria-labelledby="confirm-title" aria-describedby="confirm-text">
+    <form method="dialog" class="dialog__body">
+      <h2 id="confirm-title" class="dialog__title"></h2>
+      <p id="confirm-text" class="dialog__text"></p>
+      <div class="dialog__actions">
+        <button type="submit" value="cancel" class="button button--secondary">Cancel</button>
+        <button type="submit" value="ok" id="confirm-ok" class="button button--primary"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="delete-guide-dialog" class="dialog" aria-labelledby="delete-guide-title">
+    <form method="dialog" class="dialog__body">
+      <h2 id="delete-guide-title" class="dialog__title"></h2>
+      <div class="dialog__actions">
+        <button type="submit" value="cancel" class="button button--secondary">Cancel</button>
+        <button type="submit" value="ok" class="button button--danger">Delete</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="about-dialog" class="dialog dialog--wide" aria-labelledby="about-title">
+    <form method="dialog" class="dialog__body">
+      <div class="dialog__head">
+        <h2 id="about-title" class="dialog__title">About QuickStep Builder</h2>
+        <button type="submit" class="icon-button" aria-label="Close" title="Close">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+        </button>
+      </div>
+      <div class="about-text">
+        <p>QuickStep Builder is a browser-based tool for turning screenshots into step-by-step guides. Each guide offers two ways to follow along: an interactive walkthrough that points to each click, or written steps that can be printed or saved as a PDF. Guides can be exported as a single HTML file for sharing, hosting, or embedding.</p>
+        <p>QuickStep Builder runs entirely in your browser. Screenshots are never uploaded to a server, and guides are saved only in this browser until you export them. Exported guides work offline, with nothing else to install.</p>
+        <p>This project is provided as-is for educational and demonstration purposes.</p>
+        <p>Designed and developed by <a href="https://www.linkedin.com/in/dominique-thomas-ab56b433/" target="_blank" rel="noopener">Dominique Thomas</a>.<br>
+        Uicons by <a href="https://www.flaticon.com/uicons" target="_blank" rel="noopener">Flaticon</a>.</p>
+        <p>AI tools were used as an aid during development, providing coding suggestions, troubleshooting guidance, and workflow assistance.</p>
+      </div>
+      <div class="dialog__actions dialog__actions--split">
+        <button type="button" id="about-shortcuts" class="link-button">Keyboard shortcuts</button>
+        <button type="submit" class="button button--primary">Close</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="shortcuts-dialog" class="dialog dialog--wide" aria-labelledby="shortcuts-title">
+    <form method="dialog" class="dialog__body">
+      <div class="dialog__head">
+        <h2 id="shortcuts-title" class="dialog__title">Keyboard shortcuts</h2>
+        <button type="submit" class="icon-button" aria-label="Close" title="Close">
+          <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg>
+        </button>
+      </div>
+      <h3 class="shortcuts__group">General</h3>
+      <table class="shortcuts">
+          <tr><td><kbd>Ctrl</kbd> <kbd>Z</kbd></td><td>Undo</td></tr>
+          <tr><td><kbd>Ctrl</kbd> <kbd>Shift</kbd> <kbd>Z</kbd> or <kbd>Ctrl</kbd> <kbd>Y</kbd></td><td>Redo</td></tr>
+          <tr><td><kbd>Ctrl</kbd> <kbd>V</kbd></td><td>Paste a screenshot</td></tr>
+          <tr><td><kbd>?</kbd></td><td>Show keyboard shortcuts</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Close a menu or dialog</td></tr>
+      </table>
+      <h3 class="shortcuts__group">Working with slides</h3>
+      <table class="shortcuts">
+          <tr><td><kbd>↑</kbd> <kbd>↓</kbd></td><td>Move between slides</td></tr>
+          <tr><td><kbd>Alt</kbd> <kbd>↑</kbd> <kbd>Alt</kbd> <kbd>↓</kbd></td><td>Move the selected slide up or down</td></tr>
+          <tr><td><kbd>Delete</kbd></td><td>Delete the selected slide</td></tr>
+      </table>
+      <h3 class="shortcuts__group">Selecting slides and guides</h3>
+      <table class="shortcuts">
+          <tr><td><kbd>Ctrl</kbd> Click</td><td>Select or deselect one</td></tr>
+          <tr><td><kbd>Shift</kbd> Click</td><td>Select a range</td></tr>
+          <tr><td><kbd>Shift</kbd> <kbd>↑</kbd> <kbd>Shift</kbd> <kbd>↓</kbd></td><td>Add slides above or below</td></tr>
+          <tr><td><kbd>Delete</kbd></td><td>Delete the selected items</td></tr>
+          <tr><td><kbd>Esc</kbd></td><td>Clear the selection</td></tr>
+      </table>
+      <h3 class="shortcuts__group">Editing the screenshot</h3>
+      <p class="dialog__note">Click the screenshot or a box first.</p>
+      <table class="shortcuts">
+          <tr><td><kbd>Arrows</kbd></td><td>Move the hotspot, region, redaction, or crop box</td></tr>
+          <tr><td><kbd>Shift</kbd> <kbd>Arrows</kbd></td><td>Move the hotspot further, or resize a box</td></tr>
+          <tr><td><kbd>Enter</kbd></td><td>Go to a region's title, or apply a crop</td></tr>
+          <tr><td><kbd>Delete</kbd></td><td>Remove the selected region or redaction</td></tr>
+      </table>
+    </form>
+  </dialog>
+
+  <input type="file" id="file-input" accept="image/*" hidden>
+  <input type="file" id="open-input" accept=".html,.htm,text/html" hidden>
+
+  <div class="small-screen">
+    <p>QuickStep Builder works best on a larger screen.</p>
+  </div>
+
+  <div id="toast" class="toast" role="status" hidden>
+    <span id="toast-text"></span>
+    <button type="button" id="toast-action" class="toast__action" hidden>Undo</button>
+  </div>
+  <div id="live-region" class="visually-hidden" aria-live="polite"></div>
+
+  <script src="js/app.js"></script>
+</body>
+</html>
